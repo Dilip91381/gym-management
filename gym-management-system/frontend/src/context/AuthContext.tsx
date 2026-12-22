@@ -1,66 +1,91 @@
-import { useState, type ReactNode } from 'react'
-import api from '../services/api'
+
 import {
-  AuthContext,
-  type AuthContextValue,
-  type AuthResponse,
-  type AuthUser,
-} from './auth-context'
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
+import api from "../services/api";
 
-function readStoredUser(): AuthUser | null {
-  const storedUser = localStorage.getItem('gym_user')
-
-  if (!storedUser) {
-    return null
-  }
-
-  try {
-    return JSON.parse(storedUser) as AuthUser
-  } catch {
-    localStorage.removeItem('gym_user')
-    return null
-  }
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: "admin" | "member";
 }
 
+interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (
+    name: string,
+    email: string,
+    password: string
+  ) => Promise<void>;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(readStoredUser)
-  const [token, setToken] = useState(() => localStorage.getItem('gym_token'))
+  const [user, setUser] = useState<User | null>(() => {
+    const savedUser = localStorage.getItem("gym_user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
 
-  function saveSession(response: AuthResponse) {
-    localStorage.setItem('gym_token', response.token)
-    localStorage.setItem('gym_user', JSON.stringify(response.user))
-    setToken(response.token)
-    setUser(response.user)
-  }
+  const [loading] = useState(false);
 
-  async function login(email: string, password: string) {
-    const response = await api.post<AuthResponse>('/auth/login', { email, password })
-    saveSession(response.data)
-  }
+  const login = async (email: string, password: string) => {
+    const response = await api.post("/auth/login", {
+      email,
+      password,
+    });
 
-  async function register(name: string, email: string, password: string) {
-    const response = await api.post<AuthResponse>('/auth/register', {
+    localStorage.setItem("gym_token", response.data.token);
+    localStorage.setItem(
+      "gym_user",
+      JSON.stringify(response.data.user)
+    );
+
+    setUser(response.data.user);
+  };
+
+  const register = async (
+    name: string,
+    email: string,
+    password: string
+  ) => {
+    await api.post("/auth/register", {
       name,
       email,
       password,
-    })
-    saveSession(response.data)
+    });
+  };
+
+  const logout = () => {
+    localStorage.removeItem("gym_token");
+    localStorage.removeItem("gym_user");
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
   }
 
-  function logout() {
-    localStorage.removeItem('gym_token')
-    localStorage.removeItem('gym_user')
-    setToken(null)
-    setUser(null)
-  }
-
-  const value: AuthContextValue = {
-    user,
-    isAuthenticated: Boolean(token && user),
-    login,
-    register,
-    logout,
-  }
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return context;
 }

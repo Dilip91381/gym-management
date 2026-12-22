@@ -1,39 +1,31 @@
-import bcrypt from 'bcryptjs'
-import mongoose from 'mongoose'
+
+import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
       required: true,
-      trim: true,
+      trim: true
     },
     email: {
       type: String,
       required: true,
       unique: true,
       lowercase: true,
-      trim: true,
+      trim: true
     },
     password: {
       type: String,
-      required: true,
-      minlength: 6,
+      required: true
     },
+    role: {
+      type: String,
+      enum: ["admin", "member"],
+      default: "member"
+    }
   },
-  { timestamps: true },
-)
+  { timestamps: true }
+);
 
-userSchema.pre('save', async function hashPassword() {
-  if (!this.isModified('password')) {
-    return
-  }
-
-  this.password = await bcrypt.hash(this.password, 12)
-})
-
-userSchema.methods.comparePassword = function comparePassword(password) {
-  return bcrypt.compare(password, this.password)
-}
-
-export default mongoose.model('User', userSchema)
+export default mongoose.model("User", userSchema);

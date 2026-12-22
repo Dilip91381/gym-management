@@ -1,24 +1,47 @@
-import { Link } from 'react-router-dom'
-import { useAuth } from '../context/useAuth'
+
+import { Dumbbell, LogOut, UserCircle } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 export default function Navbar() {
-  const { isAuthenticated, logout } = useAuth()
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
-    <nav className="navbar">
-      <Link className="brand" to="/">
-        Gym Management
-      </Link>
-      {isAuthenticated ? (
-        <button className="link-button" type="button" onClick={logout}>
-          Log out
-        </button>
-      ) : (
-        <div className="nav-links">
-          <Link to="/login">Log in</Link>
-          <Link to="/register">Register</Link>
+    <header className="navbar">
+      <div className="flex items-center gap-3">
+        <div className="logo-icon">
+          <Dumbbell size={23} />
         </div>
-      )}
-    </nav>
-  )
+        <span className="text-xl font-bold">
+          FIT<span className="text-lime">ZONE</span>
+        </span>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <div className="hidden text-right sm:block">
+          <p className="text-sm font-semibold">{user?.name}</p>
+          <p className="text-xs text-gray-400 capitalize">
+            {user?.role}
+          </p>
+        </div>
+
+        <UserCircle size={28} className="text-lime" />
+
+        <button
+          onClick={handleLogout}
+          className="logout-button"
+          title="Logout"
+        >
+          <LogOut size={18} />
+          <span className="hidden sm:inline">Logout</span>
+        </button>
+      </div>
+    </header>
+  );
 }

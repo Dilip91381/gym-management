@@ -1,25 +1,36 @@
-import jwt from 'jsonwebtoken'
 
-export function authenticate(req, res, next) {
-  const authorization = req.headers.authorization
+import jwt from "jsonwebtoken";
 
-  if (!authorization?.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Authentication required' })
-  }
-
-  const secret = process.env.JWT_SECRET
-
-  if (!secret) {
-    console.error('JWT_SECRET is not configured')
-    return res.status(500).json({ message: 'Authentication service is unavailable' })
-  }
-
+export const protect = (req, res, next) => {
   try {
-    const token = authorization.slice('Bearer '.length)
-    const payload = jwt.verify(token, secret)
-    req.userId = payload.id
-    return next()
-  } catch {
-    return res.status(401).json({ message: 'Invalid or expired token' })
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader?.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "Authentication required"
+      });
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = decoded;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: "Invalid or expired token"
+    });
   }
-}
+};
+
+export const adminOnly = (req, res, next) => {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({
+      message: "Admin access required"
+    });
+  }
+
+  next();
+};

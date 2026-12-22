@@ -1,77 +1,108 @@
-import axios from 'axios'
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/useAuth'
 
-function getErrorMessage(error: unknown) {
-  if (axios.isAxiosError<{ message?: string }>(error)) {
-    return error.response?.data.message || 'Unable to create account'
-  }
-
-  return error instanceof Error ? error.message : 'Unable to create account'
-}
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Dumbbell } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
-  const { register } = useAuth()
-  const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError('')
-    setSubmitting(true)
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
 
     try {
-      await register(name, email, password)
-      navigate('/dashboard', { replace: true })
-    } catch (requestError) {
-      setError(getErrorMessage(requestError))
+      await register(name, email, password);
+      navigate("/login");
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message || "Registration failed"
+      );
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
     <main className="auth-page">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>Create your account</h1>
-        <p>Start your gym management journey today.</p>
-        {error && <div className="error-message">{error}</div>}
-        <label htmlFor="name">Name</label>
-        <input
-          id="name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-        />
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          minLength={6}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Creating account...' : 'Register'}
-        </button>
-        <span>
-          Already registered? <Link to="/login">Log in</Link>
-        </span>
-      </form>
+      <div className="auth-card">
+        <div className="mb-7 text-center">
+          <div className="auth-logo">
+            <Dumbbell size={32} />
+          </div>
+
+          <h1 className="mt-5 text-3xl font-bold">
+            Join <span className="text-lime">FITZONE</span>
+          </h1>
+
+          <p className="mt-2 text-gray-400">
+            Create your gym member account
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="form-label">Full Name</label>
+            <input
+              className="form-input"
+              placeholder="Enter your name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="form-label">Email Address</label>
+            <input
+              type="email"
+              className="form-input"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="form-label">Password</label>
+            <input
+              type="password"
+              className="form-input"
+              placeholder="Minimum 8 characters"
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          {error && <p className="error-message">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="primary-button w-full"
+          >
+            {submitting ? "Creating Account..." : "Create Account"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-gray-400">
+          Already have an account?{" "}
+          <Link to="/login" className="text-lime font-semibold">
+            Login
+          </Link>
+        </p>
+      </div>
     </main>
-  )
+  );
 }
