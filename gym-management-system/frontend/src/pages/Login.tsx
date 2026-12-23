@@ -1,7 +1,15 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Dumbbell, Eye, EyeOff } from "lucide-react";
+import {
+  Activity,
+  Apple,
+  Dumbbell,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -14,91 +22,113 @@ export default function Login() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError("");
     setSubmitting(true);
 
     try {
       await login(email, password);
       navigate("/dashboard");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed");
+    } catch (err: unknown) {
+      const response = (
+        err as { response?: { data?: { message?: string } } }
+      ).response;
+      setError(response?.data?.message || "Login failed");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <main className="auth-page">
-      <div className="auth-card">
-        <div className="mb-8 text-center">
-          <div className="auth-logo">
-            <Dumbbell size={32} />
+    <main className="iron-login">
+      <div className="iron-login-shade" aria-hidden="true" />
+
+      <div className="iron-login-shell">
+        <header className="iron-brand">
+          <div className="iron-brand-icon">
+            <Dumbbell size={35} strokeWidth={2.4} />
+            <Activity size={28} strokeWidth={2.5} />
           </div>
-
-          <h1 className="mt-5 text-3xl font-bold">
-            Welcome <span className="text-lime">Back</span>
-          </h1>
-
-          <p className="mt-2 text-gray-400">
-            Login to your gym management account
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="form-label">Email Address</label>
+            <strong>IRON PULSE</strong>
+            <span>FITNESS & PERFORMANCE CLUB</span>
+          </div>
+        </header>
+
+        <section className="iron-welcome">
+          <h1>WELCOME BACK</h1>
+          <p>Log in to fuel your fitness journey</p>
+        </section>
+
+        <form className="iron-form" onSubmit={handleSubmit}>
+          <label className="iron-field">
+            <Mail size={23} />
             <input
               type="email"
-              className="form-input"
-              placeholder="Enter your email"
+              placeholder="Email or Member ID"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               required
+              autoComplete="email"
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="form-label">Password</label>
+          <label className="iron-field">
+            <LockKeyhole size={23} />
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={23} /> : <Eye size={23} />}
+            </button>
+          </label>
 
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                className="form-input pr-12"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+          {error && <p className="iron-error">{error}</p>}
 
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="password-toggle"
-                aria-label="Toggle password visibility"
-              >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-              </button>
-            </div>
-          </div>
-
-          {error && <p className="error-message">{error}</p>}
+          <button type="button" className="iron-forgot">
+            Forgot Password?
+          </button>
 
           <button
             type="submit"
+            className="iron-submit"
             disabled={submitting}
-            className="primary-button w-full"
           >
-            {submitting ? "Logging in..." : "Login to Dashboard"}
+            {submitting ? "LOGGING IN..." : "LOG IN"}
           </button>
         </form>
 
-        <p className="mt-7 text-center text-sm text-gray-400">
-          Don't have an account?{" "}
-          <Link to="/register" className="text-lime font-semibold">
-            Register Now
-          </Link>
+        <div className="iron-divider"><span>or continue with</span></div>
+
+        <div className="iron-social">
+          <button type="button">
+            <span className="google-mark">G</span>
+            <b>Google</b>
+          </button>
+          <button type="button">
+            <Apple size={29} fill="currentColor" />
+            <b>Apple</b>
+          </button>
+        </div>
+
+        <button type="button" className="iron-biometric">
+          <Fingerprint size={26} />
+          <span>Quick Login with Biometrics</span>
+        </button>
+
+        <p className="iron-signup">
+          Don&apos;t have an account?
+          <Link to="/register">Join Iron Pulse</Link>
         </p>
       </div>
     </main>
