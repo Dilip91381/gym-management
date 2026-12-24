@@ -1083,48 +1083,6 @@ button { cursor: pointer; }
 }
 .iron-submit:disabled { opacity: .68; cursor: wait; }
 
-.iron-divider {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 28px 0 20px;
-  color: #898c90;
-  font-size: 13px;
-  text-align: center;
-}
-.iron-divider::before,
-.iron-divider::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: rgba(255, 255, 255, .11);
-}
-.iron-divider span { white-space: nowrap; }
-
-.iron-social {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 13px;
-}
-.iron-social button {
-  height: 67px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  color: #fff;
-  background: rgba(39, 43, 46, .72);
-  border: 1px solid #4e565b;
-  border-radius: 14px;
-  transition: background .18s ease, border-color .18s ease, transform .18s ease;
-  backdrop-filter: blur(12px);
-}
-.iron-social button:hover {
-  background: rgba(50, 55, 58, .88);
-  border-color: #747d82;
-  transform: translateY(-2px);
-}
-.iron-social b { font-size: 18px; }
 .google-mark {
   width: 27px;
   height: 27px;
@@ -1195,9 +1153,6 @@ button { cursor: pointer; }
   }
   .iron-field input { font-size: 16px; }
   .iron-submit { height: 61px; }
-  .iron-divider { margin: 24px 0 17px; }
-  .iron-social button { height: 61px; }
-  .iron-social b { font-size: 16px; }
   .iron-signup { padding-top: 26px; }
 }
 
@@ -1211,8 +1166,6 @@ button { cursor: pointer; }
   .iron-form { margin-top: 22px; gap: 12px; }
   .iron-field { height: 55px; }
   .iron-submit { height: 55px; }
-  .iron-divider { margin: 18px 0 14px; }
-  .iron-social button { height: 55px; }
   .iron-biometric { margin-top: 12px; }
   .iron-signup { padding-top: 17px; }
 }

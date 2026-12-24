@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Activity,
-  Apple,
   Dumbbell,
   Eye,
   EyeOff,
@@ -107,19 +106,6 @@ export default function Login() {
             {submitting ? "LOGGING IN..." : "LOG IN"}
           </button>
         </form>
-
-        <div className="iron-divider"><span>or continue with</span></div>
-
-        <div className="iron-social">
-          <button type="button">
-            <span className="google-mark">G</span>
-            <b>Google</b>
-          </button>
-          <button type="button">
-            <Apple size={29} fill="currentColor" />
-            <b>Apple</b>
-          </button>
-        </div>
 
         <button type="button" className="iron-biometric">
           <Fingerprint size={26} />
