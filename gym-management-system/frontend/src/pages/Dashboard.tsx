@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import OperationsCenter from "./OperationsCenter";
 
 const menuItems = [
   { label: "Dashboard", icon: LayoutDashboard },
@@ -32,7 +33,20 @@ const menuItems = [
   { label: "Trainer List", icon: UserRound },
   { label: "Billing List", icon: ReceiptText },
   { label: "Report", icon: BarChart3 },
+  { label: "Attendance", icon: ClipboardList },
+  { label: "Notifications", icon: Bell },
 ];
+
+const featureSections: Record<string, string> = {
+  "Member": "Member Management",
+  "Workout Routine": "Workout Plans",
+  "Billing List": "Billing & Payments",
+  "Attendance": "Attendance Tracking",
+  "Trainer List": "Trainer Management",
+  "Batch Schedule": "Class Scheduling",
+  "Report": "Reports & Analytics",
+  "Notifications": "Notifications",
+};
 
 const summaryCards = [
   { title: "Current Members", value: "5,890", trend: "+8.40%", icon: Users, up: true },
@@ -51,6 +65,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState("Dashboard");
+  const featureSection = featureSections[activeMenu];
 
   const handleLogout = () => {
     logout();
@@ -129,6 +144,9 @@ export default function Dashboard() {
           </div>
         </header>
 
+        {featureSection ? (
+          <OperationsCenter key={activeMenu} section={featureSection} />
+        ) : (
         <div className="dashboard-content">
           <section className="welcome-card">
             <div className="welcome-copy">
@@ -242,6 +260,7 @@ export default function Dashboard() {
             </div>
           </section>
         </div>
+        )}
       </main>
     </div>
   );
