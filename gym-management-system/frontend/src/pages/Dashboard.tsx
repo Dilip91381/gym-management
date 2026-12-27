@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MoreVertical,
+  Plus,
   ReceiptText,
   Search,
   Settings,
@@ -48,6 +49,13 @@ const featureSections: Record<string, string> = {
   "Notifications": "Notifications",
 };
 
+const quickActions = [
+  { label: "Add member", menu: "Member", icon: Users },
+  { label: "Record attendance", menu: "Attendance", icon: ClipboardList },
+  { label: "Create invoice", menu: "Billing List", icon: ReceiptText },
+  { label: "Schedule class", menu: "Batch Schedule", icon: CalendarDays },
+];
+
 const summaryCards = [
   { title: "Current Members", value: "5,890", trend: "+8.40%", icon: Users, up: true },
   { title: "New Members", value: "2,000", trend: "+1.30%", icon: CalendarDays, up: true },
@@ -65,7 +73,24 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState("Dashboard");
+  const [topSearch, setTopSearch] = useState("");
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationRead, setNotificationRead] = useState(false);
   const featureSection = featureSections[activeMenu];
+  const searchMatches = useMemo(() => {
+    const query = topSearch.trim().toLowerCase();
+    if (!query) return [];
+    return menuItems.filter((item) => item.label.toLowerCase().includes(query)).slice(0, 5);
+  }, [topSearch]);
+
+  const openMenu = (menu: string) => {
+    setActiveMenu(menu);
+    setTopSearch("");
+    setNotificationOpen(false);
+    setProfileOpen(false);
+    setSidebarOpen(false);
+  };
 
   const handleLogout = () => {
     logout();
@@ -127,13 +152,71 @@ export default function Dashboard() {
           <button className="menu-button" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
             <Menu size={22} />
           </button>
-          <label className="search-box">
+          <div className="search-wrap">
+            <label className="search-box">
             <Search size={18} />
-            <input placeholder="Find something here..." />
-          </label>
+              <input
+                value={topSearch}
+                onChange={(event) => setTopSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && searchMatches[0]) openMenu(searchMatches[0].label);
+                  if (event.key === "Escape") setTopSearch("");
+                }}
+                placeholder="Find a gym feature..."
+                aria-label="Search gym features"
+              />
+            </label>
+            {topSearch && (
+              <div className="search-suggestions">
+                {searchMatches.length ? searchMatches.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button key={item.label} type="button" onClick={() => openMenu(item.label)}>
+                      <Icon size={15} />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                }) : <span className="search-no-result">No feature found</span>}
+              </div>
+            )}
+          </div>
           <div className="topbar-actions">
-            <button className="icon-button" aria-label="Notifications"><Bell size={19} /><i /></button>
-            <button className="profile-button">
+            <button
+              className="icon-button"
+              aria-label="Notifications"
+              aria-expanded={notificationOpen}
+              onClick={() => {
+                setNotificationOpen((open) => !open);
+                setProfileOpen(false);
+              }}
+            >
+              <Bell size={19} />
+              {!notificationRead && <i />}
+            </button>
+            {notificationOpen && (
+              <div className="topbar-popover notification-popover">
+                <div className="popover-heading">
+                  <b>Notifications</b>
+                  <button type="button" onClick={() => setNotificationRead(true)}>Mark all read</button>
+                </div>
+                <button type="button" className="notification-item" onClick={() => openMenu("Member")}>
+                  <span><Users size={16} /></span>
+                  <div><b>5 new member requests</b><small>Review pending registrations</small></div>
+                </button>
+                <button type="button" className="notification-item" onClick={() => openMenu("Billing List")}>
+                  <span><ReceiptText size={16} /></span>
+                  <div><b>2 payments need review</b><small>Check pending invoices</small></div>
+                </button>
+              </div>
+            )}
+            <button
+              className="profile-button"
+              aria-expanded={profileOpen}
+              onClick={() => {
+                setProfileOpen((open) => !open);
+                setNotificationOpen(false);
+              }}
+            >
               <span className="avatar">{user?.name?.charAt(0) || "E"}</span>
               <span className="profile-copy">
                 <b>{user?.name || "Emon"}</b>
@@ -141,6 +224,16 @@ export default function Dashboard() {
               </span>
               <ChevronDown size={16} />
             </button>
+            {profileOpen && (
+              <div className="topbar-popover profile-popover">
+                <div className="profile-popover-user">
+                  <span className="avatar">{user?.name?.charAt(0) || "E"}</span>
+                  <div><b>{user?.name || "Emon"}</b><small>{user?.email || "admin@gym.local"}</small></div>
+                </div>
+                <button type="button" onClick={() => openMenu("Dashboard")}>Dashboard overview</button>
+                <button type="button" onClick={handleLogout}>Log out</button>
+              </div>
+            )}
           </div>
         </header>
 
@@ -153,10 +246,31 @@ export default function Dashboard() {
               <span className="date">January 11, 2024</span>
               <h1>Welcome Back, {user?.name?.split(" ")[0] || "Emon"}</h1>
               <h2>Ready to set up your club's<br />loyalty card?</h2>
-              <button>Set Up</button>
+              <button onClick={() => openMenu("Member")}>Set Up</button>
               <div className="slider-dots"><i /><i /><i /></div>
             </div>
             <div className="hero-athlete" aria-hidden="true" />
+          </section>
+
+          <section className="quick-actions">
+            <div className="quick-actions-heading">
+              <div>
+                <h3>Quick actions</h3>
+                <span>Jump straight to common gym tasks</span>
+              </div>
+              <Plus size={18} />
+            </div>
+            <div className="quick-actions-grid">
+              {quickActions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <button key={action.label} type="button" onClick={() => openMenu(action.menu)}>
+                    <span><Icon size={18} /></span>
+                    {action.label}
+                  </button>
+                );
+              })}
+            </div>
           </section>
 
           <section className="activity-card">
