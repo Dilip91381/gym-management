@@ -4,7 +4,6 @@ import {
   Apple,
   ArrowRight,
   Check,
-  Dumbbell,
   Eye,
   EyeOff,
   Fingerprint,
@@ -59,39 +58,6 @@ export default function Register() {
 
   return (
     <main className="register-page">
-      <section className="register-visual">
-        <div className="register-shade" aria-hidden="true" />
-        <Link to="/register" className="register-brand">
-          <span><Dumbbell size={32} /></span>
-          <b>FITZONE</b>
-          <small>FUEL YOUR PROGRESS</small>
-        </Link>
-
-        <div className="register-benefits">
-          <h2><span>★</span> Interactive Member Perks</h2>
-          <ul>
-            <li><Check size={15} /> 24/7 Premium Gym Access</li>
-            <li><Check size={15} /> Personalized Workout & Diet Plans</li>
-            <li><Check size={15} /> Class Booking & Trainer Tracking</li>
-            <li><Check size={15} /> Live Gym Capacity - 42% Optimal</li>
-          </ul>
-
-          <div className="membership-panel">
-            <p>Membership Tier Quick-Selector</p>
-            <div>
-              <span>Basic</span>
-              <span>Pro Popular</span>
-              <span>Elite</span>
-            </div>
-          </div>
-
-          <div className="active-members">
-            <span>Join 12,450+ Active Members</span>
-            <i />
-          </div>
-        </div>
-      </section>
-
       <section className="register-form-side">
         <div className="register-top-actions">
           <Link to="/register" className="active">Join FitZone</Link>

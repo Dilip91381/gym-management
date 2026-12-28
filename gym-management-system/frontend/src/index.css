@@ -1654,7 +1654,7 @@ button { cursor: pointer; }
 .register-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   overflow: hidden;
   background: #0b1113;
   color: #f7f8f8;
