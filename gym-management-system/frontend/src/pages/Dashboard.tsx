@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import DietChart from "./DietChart";
 import OperationsCenter from "./OperationsCenter";
 
 const menuItems = [
@@ -41,6 +42,7 @@ const menuItems = [
 const featureSections: Record<string, string> = {
   "Member": "Member Management",
   "Workout Routine": "Workout Plans",
+  "Diet Chart": "Diet Chart",
   "Billing List": "Billing & Payments",
   "Attendance": "Attendance Tracking",
   "Trainer List": "Trainer Management",
@@ -237,7 +239,9 @@ export default function Dashboard() {
           </div>
         </header>
 
-        {featureSection ? (
+        {activeMenu === "Diet Chart" ? (
+          <DietChart />
+        ) : featureSection ? (
           <OperationsCenter key={activeMenu} section={featureSection} />
         ) : (
         <div className="dashboard-content">
