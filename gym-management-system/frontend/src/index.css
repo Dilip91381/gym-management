@@ -328,6 +328,13 @@ button { cursor: pointer; }
   border-radius: 50%;
   font-weight: 800;
 }
+.avatar-image {
+  display: block;
+  object-fit: cover;
+}
+.profile-picture-input {
+  display: none;
+}
 .profile-copy { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
 .profile-copy b { font-size: 12px; }
 .profile-copy small { color: #738187; font-size: 9px; text-transform: capitalize; }

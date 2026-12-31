@@ -12,6 +12,7 @@ export interface User {
   name: string;
   email: string;
   role: "admin" | "member";
+  profilePicture?: string;
 }
 
 interface AuthContextType {
@@ -23,6 +24,7 @@ interface AuthContextType {
     email: string,
     password: string
   ) => Promise<void>;
+  updateProfilePicture: (profilePicture: string) => void;
   logout: () => void;
 }
 
@@ -65,6 +67,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const updateProfilePicture = (profilePicture: string) => {
+    setUser((currentUser) => {
+      if (!currentUser) return currentUser;
+
+      const updatedUser = { ...currentUser, profilePicture };
+      localStorage.setItem("gym_user", JSON.stringify(updatedUser));
+      return updatedUser;
+    });
+  };
+
   const logout = () => {
     localStorage.removeItem("gym_token");
     localStorage.removeItem("gym_user");
@@ -73,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout }}
+      value={{ user, loading, login, register, updateProfilePicture, logout }}
     >
       {children}
     </AuthContext.Provider>

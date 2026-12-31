@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -71,8 +71,9 @@ const chartPoints = [
 ];
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfilePicture } = useAuth();
   const navigate = useNavigate();
+  const profilePictureInput = useRef<HTMLInputElement>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState("Dashboard");
   const [topSearch, setTopSearch] = useState("");
@@ -92,6 +93,38 @@ export default function Dashboard() {
     setNotificationOpen(false);
     setProfileOpen(false);
     setSidebarOpen(false);
+  };
+
+  const handleProfilePicture = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      event.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 256;
+        canvas.width = size;
+        canvas.height = size;
+
+        const context = canvas.getContext("2d");
+        if (!context) return;
+
+        const scale = Math.max(size / image.width, size / image.height);
+        const width = image.width * scale;
+        const height = image.height * scale;
+        context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+        updateProfilePicture(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      image.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleLogout = () => {
@@ -219,7 +252,11 @@ export default function Dashboard() {
                 setNotificationOpen(false);
               }}
             >
-              <span className="avatar">{user?.name?.charAt(0) || "E"}</span>
+              {user?.profilePicture ? (
+                <img className="avatar avatar-image" src={user.profilePicture} alt="Profile" />
+              ) : (
+                <span className="avatar">{user?.name?.charAt(0) || "E"}</span>
+              )}
               <span className="profile-copy">
                 <b>{user?.name || "Emon"}</b>
                 <small>{user?.role || "super admin"}</small>
@@ -229,9 +266,23 @@ export default function Dashboard() {
             {profileOpen && (
               <div className="topbar-popover profile-popover">
                 <div className="profile-popover-user">
-                  <span className="avatar">{user?.name?.charAt(0) || "E"}</span>
+                  {user?.profilePicture ? (
+                    <img className="avatar avatar-image" src={user.profilePicture} alt="Profile" />
+                  ) : (
+                    <span className="avatar">{user?.name?.charAt(0) || "E"}</span>
+                  )}
                   <div><b>{user?.name || "Emon"}</b><small>{user?.email || "admin@gym.local"}</small></div>
                 </div>
+                <input
+                  ref={profilePictureInput}
+                  className="profile-picture-input"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProfilePicture}
+                />
+                <button type="button" onClick={() => profilePictureInput.current?.click()}>
+                  {user?.profilePicture ? "Change profile picture" : "Add profile picture"}
+                </button>
                 <button type="button" onClick={() => openMenu("Dashboard")}>Dashboard overview</button>
                 <button type="button" onClick={handleLogout}>Log out</button>
               </div>
